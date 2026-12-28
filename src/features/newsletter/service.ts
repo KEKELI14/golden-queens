@@ -121,9 +121,9 @@ export async function confirmSubscription(
   return stale ? { kind: "expired" } : { kind: "invalid" };
 }
 
-export type UnsubscribeOutcome = { kind: "unsubscribed" } | { kind: "not_found" };
+export type UnsubscribeOutcome = { kind: "unsubscribed"; changed: boolean } | { kind: "not_found" };
 
-/** Idempotent: repeating it keeps the original unsubscribe time. */
+/** Idempotent: repeating it keeps the original unsubscribe time, and reports `changed: false`. */
 export async function unsubscribe(
   db: Database,
   subscriberId: string,
@@ -141,12 +141,12 @@ export async function unsubscribe(
     })
     .where(and(eq(newsletterSubscribers.id, subscriberId), ne(newsletterSubscribers.status, "unsubscribed")))
     .returning({ id: newsletterSubscribers.id });
-  if (row) return { kind: "unsubscribed" };
+  if (row) return { kind: "unsubscribed", changed: true };
 
   const [existing] = await db
     .select({ id: newsletterSubscribers.id })
     .from(newsletterSubscribers)
     .where(eq(newsletterSubscribers.id, subscriberId))
     .limit(1);
-  return existing ? { kind: "unsubscribed" } : { kind: "not_found" };
+  return existing ? { kind: "unsubscribed", changed: false } : { kind: "not_found" };
 }

@@ -19,8 +19,9 @@ const MAX_RAW_LENGTH = 4000;
 const CONTROL_CHARACTERS =
   /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\u202A-\u202E\u2066-\u2069\uFEFF]/g;
 
-export function cleanRawValue(value: string): string {
-  return value.slice(0, MAX_RAW_LENGTH).replace(/\r\n?/g, "\n").replace(CONTROL_CHARACTERS, "");
+/** Caps, normalises line endings and strips control and invisible characters. Admin forms pass a larger cap for article bodies. */
+export function cleanRawValue(value: string, maxLength: number = MAX_RAW_LENGTH): string {
+  return value.slice(0, maxLength).replace(/\r\n?/g, "\n").replace(CONTROL_CHARACTERS, "");
 }
 
 /** Reads the named fields from a submission; anything else in the form is ignored. */

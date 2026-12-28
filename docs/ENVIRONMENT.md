@@ -17,7 +17,7 @@ feature reports that it is not configured — it never pretends to work.
 | `RESEND_API_KEY` | Sending email (confirmations, notifications) | `re_…` | See [Email](#email) — logged in development, refused in production |
 | `MAIL_FROM` | Sender identity for email | `Name <address@domain>` | Same as a missing `RESEND_API_KEY`: both are needed to send |
 | `CLUB_INBOX_EMAIL` | Notifying the club of new submissions: player applications, contact messages and partnership enquiries | email address | Submissions are stored and visible in /admin only; nobody is emailed about them |
-| `BLOB_READ_WRITE_TOKEN` | Media uploads in production (Vercel Blob) | token | Uploads go to `public/uploads` (development only) |
+| `BLOB_READ_WRITE_TOKEN` | Photo uploads on Vercel (Vercel Blob, public store) | token | See [Photo uploads](#photo-uploads) |
 
 Generate a secret with:
 
@@ -52,6 +52,42 @@ single-use link valid for 48 hours. The welcome email sent after
 confirmation carries a signed unsubscribe link plus `List-Unsubscribe` /
 one-click headers; any future newsletter send must build its links with the
 same helpers in [`src/features/newsletter/links.ts`](../src/features/newsletter/links.ts).
+
+## Photo uploads
+
+The admin media library re-encodes every upload as WebP, without camera or
+location metadata, then stores it with the first driver that applies
+([`src/features/admin/media/storage.ts`](../src/features/admin/media/storage.ts)):
+
+| Situation | Where photos go |
+| --- | --- |
+| `BLOB_READ_WRITE_TOKEN` set | A Vercel Blob store, served from its own public URL |
+| No token, not on Vercel (development, self-hosting) | `.data/uploads` on this machine (git-ignored), served by the `/media-files/…` route |
+| No token, on Vercel | Nowhere: the media library says uploads are not set up and saves nothing, because Vercel keeps no files between requests |
+
+To enable uploads on Vercel, create a Blob store in the project's Storage
+tab and connect it; Vercel then sets `BLOB_READ_WRITE_TOKEN` itself. The
+Content Security Policy planned for phase 10 must allow the store's origin
+(`*.public.blob.vercel-storage.com`) in `img-src`.
+
+Photos may be cached by browsers and CDNs for one day (`MEDIA_CACHE_SECONDS`),
+not the usual year for files that never change. Deleting a photo, for
+example when a parent withdraws consent, removes it from storage at once,
+and any copy kept elsewhere expires within that day.
+
+## Admin accounts
+
+There are no default credentials. Create the first super administrator from
+your own machine, with `DATABASE_URL` pointing at the target database:
+
+```bash
+npm run admin:create -- --email you@example.org --name "Your Name"
+npm run admin:create -- --email you@example.org --reset   # new one-time password
+```
+
+The script prints a one-time password once; it must be replaced at first
+sign-in. Every later account is created in Admin, Accounts, which shows its
+one-time password the same way. See [Admin area](DATABASE.md#admin-area).
 
 ## Rules
 

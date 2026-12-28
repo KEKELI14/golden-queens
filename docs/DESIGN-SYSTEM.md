@@ -234,6 +234,25 @@ through the semantic tokens above. Public forms use the native controls in
 `components/forms/form-controls.tsx` so they submit without JavaScript;
 the admin area may use the shadcn form primitives.
 
+### Admin area
+
+The admin is calm and dense: ivory surfaces, navy type, the same tokens as
+the site, no motion beyond state changes. Its building blocks are in
+`components/admin/`:
+
+| Component | Notes |
+| --- | --- |
+| `page-parts.tsx` | `PageHeader`, `Panel`, `TableCard` + `AdminTable` (always captioned), `RowLink`, `ListToolbar` (a plain GET form, so filters live in the URL), `Pagination`, `EmptyState`, `StatusBadge` tones (`success`, `warning`, `danger`, `info`, `neutral`), `DetailList`, `AccessDenied` |
+| `ResourceForm` | Renders a form from a list of field items, posts to a server action, marks field errors beside each field and shows the result as a toast |
+| `ActionButton` | One server action from one button, with an optional confirmation dialog; `destructive: true` makes the confirm button red |
+| `RevealDialog` | Shows a one-time value (a new account's password) once, with Copy; the page only moves on after "I have passed it on" |
+| `private-details.tsx` | `PrivacyNotice` above personal data, `PhoneLink`, `EmailLink`, `WebsiteLink` (http and https only), `NotGiven` |
+
+Rules: every list has an empty state and a filtered empty state; every
+destructive action asks first and says what is lost; an applicant's or
+enquirer's contact details appear only on that record's own page, under a
+privacy notice, never in a list.
+
 Academy and application copy lives in
 [`src/content/academy.ts`](../src/content/academy.ts). It states no age
 group, schedule, fee, coaching qualification or facility the club has not

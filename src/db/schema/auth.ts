@@ -19,6 +19,9 @@ export const users = pgTable(
     failedLoginCount: integer("failed_login_count").notNull().default(0),
     lockedUntil: tstz("locked_until"),
     lastLoginAt: tstz("last_login_at"),
+    /** Set for accounts created with a one-time password: the admin is held on the password page until it is changed. */
+    mustChangePassword: boolean("must_change_password").notNull().default(false),
+    passwordChangedAt: tstz("password_changed_at"),
     ...timestamps,
   },
   (t) => [

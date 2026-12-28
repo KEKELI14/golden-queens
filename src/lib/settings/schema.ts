@@ -108,8 +108,8 @@ export function toSocialLinks(value: unknown): SocialLink[] {
 /* ---------- Verified location ---------- */
 
 /** Ghana's extent, generously: catches swapped or mistyped coordinates. */
-const GHANA = { minLatitude: 4.5, maxLatitude: 11.5, minLongitude: -3.5, maxLongitude: 1.5 } as const;
-const MAX_DIRECTIONS_LENGTH = 400;
+export const GHANA = { minLatitude: 4.5, maxLatitude: 11.5, minLongitude: -3.5, maxLongitude: 1.5 } as const;
+export const MAX_DIRECTIONS_LENGTH = 400;
 
 export const locationSettingsSchema = z.object({
   /** Set only once someone from the club has checked the pin on a map. */

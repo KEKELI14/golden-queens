@@ -108,3 +108,25 @@ export function formatMonthYear(isoDate: string): string | null {
 export function toIsoString(date: Date): string {
   return date.toISOString();
 }
+
+const adminDateTime = new Intl.DateTimeFormat(LOCALE, {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: CLUB_TIME_ZONE,
+});
+
+const adminDate = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", year: "numeric", timeZone: CLUB_TIME_ZONE });
+
+/** "28 Dec 2026, 13:14" in club time, for admin lists and the audit log. */
+export function formatAdminDateTime(date: Date): string {
+  return adminDateTime.format(date);
+}
+
+/** "28 Dec 2026" in club time. */
+export function formatAdminDate(date: Date): string {
+  return adminDate.format(date);
+}

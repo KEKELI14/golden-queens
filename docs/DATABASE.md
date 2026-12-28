@@ -344,6 +344,51 @@ The map loads nothing until the visitor asks for it, then frames
 `https://www.openstreetmap.org/export/embed.html`. The Content Security
 Policy planned for phase 10 must allow that origin in `frame-src`.
 
+### Admin area
+
+`/admin` is the club's content management system. Every page and every
+server action checks the permission map in
+[`src/lib/auth/permissions.ts`](../src/lib/auth/permissions.ts) on the
+server; the navigation only hides links a role could not open anyway.
+
+| Role | Can |
+| --- | --- |
+| Editor | Write news drafts and edit them while they are drafts; upload photos and add videos |
+| Content administrator | Everything an editor can, plus publish, unpublish, archive and delete news; players and staff (with consent); fixtures, results, squads and league tables; galleries and deleting media; club history; read and review player applications; partnership enquiries and contact messages |
+| Super administrator | Everything, plus erase player applications, the newsletter list and its export, site settings, accounts and the audit log |
+
+What each module manages:
+
+| Area | Where | Notes |
+| --- | --- | --- |
+| News, announcements | News | Announcements are a news category. Each article has its own search title and description; its cover photo is the share image |
+| Homepage | News, Fixtures, Players | The homepage is built from published news, fixtures, results and squad; it has no separate editor |
+| Player applications | Applications | Contact details only on the detail page; the list shows age and area. An "Under 18" badge marks minors |
+| Enquiries and messages | Enquiries, Messages | An enquiry is not a partnership: nothing appears publicly until the club confirms one in code |
+| Newsletter | Subscribers | The site does not send newsletters. The super administrator downloads the confirmed list as CSV (`/api/admin/subscribers/export`, audited, cells guarded against spreadsheet formulas) |
+| Club details | Settings | Contact details, social links and the verified map location (see [Site settings](#site-settings)) |
+| Accounts | Accounts | New accounts and password resets show a one-time password once; it is stored only as a hash and must be replaced at first sign-in. Accounts are deactivated, never deleted. Nobody can change their own role or access, and the last active super administrator cannot be demoted or deactivated (checked under a row lock) |
+| Audit log | Audit log | Read-only, filterable by area and account. Never shows the IP hash or metadata |
+
+Sessions and sign-in:
+
+- Sessions live in `sessions`, keyed by the SHA-256 of a random cookie token.
+  The cookie is `__Host-gq-admin` on https (`httpOnly`, `Secure`,
+  `SameSite=Lax`). A session ends after 12 hours, or 4 hours without use.
+- Role and active status are read from `users` on every request, so a role
+  change applies on the next click, and deactivating an account or resetting
+  its password signs it out everywhere at once.
+- Five wrong passwords pause an account for 15 minutes. Sign-in is also
+  rate-limited per IP hash (20 per 15 minutes) and per account (10 per 15
+  minutes), and the form never says whether an email has an account.
+- Passwords are hashed with scrypt. Server actions accept only same-origin
+  requests (Next.js checks the `Origin` header), which, with `SameSite=Lax`,
+  is the CSRF protection.
+
+`audit_logs` is append-only: a trigger rejects updates and deletes. Entries
+name content by title or reference, never by an applicant's or
+subscriber's personal details.
+
 ### Privacy
 
 - Raw IP addresses are never stored — only a keyed hash used for rate

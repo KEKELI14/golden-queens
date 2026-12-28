@@ -123,8 +123,8 @@ describe("unsubscribe", () => {
     if (outcome.kind !== "confirmation_required") throw new Error("expected a token");
     const later = new Date(now.getTime() + 60_000);
 
-    expect(await unsubscribe(testDb.db, outcome.subscriberId, now)).toEqual({ kind: "unsubscribed" });
-    expect(await unsubscribe(testDb.db, outcome.subscriberId, later)).toEqual({ kind: "unsubscribed" });
+    expect(await unsubscribe(testDb.db, outcome.subscriberId, now)).toEqual({ kind: "unsubscribed", changed: true });
+    expect(await unsubscribe(testDb.db, outcome.subscriberId, later)).toEqual({ kind: "unsubscribed", changed: false });
 
     const row = await findByEmail("fan@example.com");
     expect(row?.status).toBe("unsubscribed");
